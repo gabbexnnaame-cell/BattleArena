@@ -1,33 +1,22 @@
 package BattleArena;
-import Action.CombatAction;
 
-import Action.CombatAction;
-
-import java.awt.*;
-import java.util.List;
-import java.util.Scanner;
-import Characters.*;
-import Characters.Character;
+import javax.swing.SwingUtilities;
+import Networking.Server;
 
 public class Main {
 
   public static void main(String[] args) {
-    Frame frame = new Frame();
-    frame.startingScreen();
+    Thread serverThread = new Thread(() -> {
+      Server server = new Server();
+      server.startServer();
+    });
+
+    serverThread.setDaemon(true);
+    serverThread.start();
+
+
+    SwingUtilities.invokeLater(() -> {
+      new Frame();
+    });
   }
-
-  private static CombatAction chooseAction(Character player, Scanner scanner) {
-    List<CombatAction> actions = player.getActions();
-
-    System.out.println("Choose your action:");
-
-    for (int i = 0; i < actions.size(); i++) {
-      System.out.println((i + 1) + ". " + actions.get(i).getType());
-    }
-
-    int choice = scanner.nextInt();
-    return actions.get(choice -1);
-  }
-
-
 }

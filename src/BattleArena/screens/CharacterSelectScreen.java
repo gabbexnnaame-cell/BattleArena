@@ -1,4 +1,3 @@
-
 package BattleArena.screens;
 
 import BattleArena.Frame;
@@ -17,45 +16,60 @@ public class CharacterSelectScreen extends JPanel {
         setLayout(null);
         setBackground(new Color(230, 230, 240));
 
-        Header header = new Header();
-        add(header);
-
-        JLabel title = new JLabel("Choose Your Character");
-        title.setFont(new Font("Serif", Font.BOLD, 45));
-        title.setForeground(new Color(40, 40, 60));
-        title.setBounds(400, 150, 900, 80);
-        title.setHorizontalAlignment(SwingConstants.CENTER);
-        add(title);
-
-        GameButton wizardButton = new GameButton("Wizard");
-        wizardButton.setBounds(250, 400, 300, 100);
-        wizardButton.addActionListener(e ->
-                frame.startGame("Wizard")
+        // Mage
+        GameButton mageButton = new GameButton(
+                "/BattleArena/ButtonImages/magebutton.png",
+                300, 100
         );
-        add(wizardButton);
+        mageButton.setBounds(500, 600, 300, 100);
+        mageButton.addActionListener(e -> frame.startGame("Mage"));
+        add(mageButton);
 
-        GameButton assassinButton = new GameButton("Assassin");
-        assassinButton.setBounds(700, 400, 300, 100);
-        assassinButton.addActionListener(e ->
-                frame.startGame("Assassin")
+        // Assassin
+        GameButton assassinButton = new GameButton(
+                "/BattleArena/ButtonImages/assassinbutton.png",
+                300, 100
         );
+        assassinButton.setBounds(500, 400, 300, 100);
+        assassinButton.addActionListener(e -> frame.startGame("Assassin"));
         add(assassinButton);
 
-        GameButton knightButton = new GameButton("Knight");
-        knightButton.setBounds(1150, 400, 300, 100);
-        knightButton.addActionListener(e ->
-                frame.startGame("Knight")
+        // Knight
+        GameButton knightButton = new GameButton(
+                "/BattleArena/ButtonImages/knightbutton.png",
+                300, 100
         );
+        knightButton.setBounds(900, 400, 300, 100);
+        knightButton.addActionListener(e -> frame.startGame("Knight"));
         add(knightButton);
 
-        GameButton backButton = new GameButton("Back");
-        backButton.setBounds(650, 700, 400, 70);
-        backButton.addActionListener(e ->
-                frame.showStartingScreen()
+        // Berserker
+        GameButton berserkerButton = new GameButton(
+                "/BattleArena/ButtonImages/berserkerbutton.png",
+                300, 100
         );
+        berserkerButton.setBounds(900, 600, 300, 100);
+        berserkerButton.addActionListener(e -> frame.startGame("Berserker"));
+        add(berserkerButton);
+
+        // Back
+        GameButton backButton = new GameButton(
+                "/BattleArena/ButtonImages/backbutton.png",
+                300, 100
+        );
+        backButton.setBounds(50, 850, 400, 70);
+        backButton.addActionListener(e -> frame.showStartingScreen());
         add(backButton);
 
-        Footer footer = new Footer();
-        add(footer);
+        JLabel background = new JLabel();
+
+        ImageIcon backgroundImage = new ImageIcon(getClass().getResource("/BattleArena/BackgroundImages/CharacterSelectBackground.png"));
+
+        Image scaledBackground = backgroundImage.getImage()
+                .getScaledInstance(1700, 1000, Image.SCALE_SMOOTH);
+
+        background.setIcon(new ImageIcon(scaledBackground));
+        background.setBounds(0, 0, 1700, 1000);
+        add(background);
     }
 }

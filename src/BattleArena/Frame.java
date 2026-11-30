@@ -1,171 +1,189 @@
 package BattleArena;
 
+import BattleArena.entities.ComputerEntity;
+import BattleArena.entities.Entity;
+import BattleArena.screens.*;
+import Characters.Character;
+import Characters.CharacterClass;
+import Characters.Mage;
+import Characters.Assassin;
+import Characters.Berserker;
+import Characters.Knight;
+import User.User;
+import User.UserService;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class Frame extends JFrame {
 
-    private static final int WIDTH = 1000;
-    private static final int HEIGHT = 700;
+    private static final int WIDTH = 1700;
+    private static final int HEIGHT = 1035;
+
+    private final CardLayout cardLayout;
+    private final JPanel mainPanel;
+
+    private final UserService userService = new UserService();
+
+    private String username;
+    private User user;
+
+    private GameScreen gameScreen;
 
     public Frame() {
-        this.setTitle("Battle Mania!");
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setResizable(false);
+        setTitle("Battle Arena");
+        setSize(WIDTH, HEIGHT);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
 
-        // Set the content pane size
-        this.getContentPane().setPreferredSize(
-                new Dimension(WIDTH, HEIGHT)
-        );
+        cardLayout = new CardLayout();
+        mainPanel = new JPanel(cardLayout);
 
-        // Use absolute positioning
-        this.getContentPane().setLayout(null);
+        mainPanel.add(new StartingScreen(this), "START");
+        mainPanel.add(new CharacterSelectScreen(this), "SELECT");
 
-        // Show starting screen first
-        startingScreen();
+        add(mainPanel);
 
-        this.pack();
-        this.setLocationRelativeTo(null);
-        this.setVisible(true);
+        showStartingScreen();
+        setVisible(true);
     }
 
-    // Creates the header
-    private JPanel createHeader() {
-
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBounds(0, 0, WIDTH, 70);
-        header.setBackground(new Color(40, 40, 60));
-
-        JLabel title = new JLabel("BATTLE MANIA!");
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 25));
-
-        title.setBorder(
-                BorderFactory.createEmptyBorder(0, 20, 0, 0)
-        );
-
-        header.add(title, BorderLayout.WEST);
-
-        return header;
+    public void showStartingScreen() {
+        cardLayout.show(mainPanel, "START");
     }
 
-    private JPanel createFooter() {
+    public void showCharacterSelectScreen(String enteredUsername) {
+        if (enteredUsername == null || enteredUsername.isBlank()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a username.",
+                    "Username required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
-        JPanel footer = new JPanel(new BorderLayout());
-        footer.setBounds(0, 500, WIDTH, 700);
-        footer.setBackground(new Color(40, 40, 60));
-
-        return footer;
+        username = enteredUsername.trim();
+        cardLayout.show(mainPanel, "SELECT");
     }
 
-    // Starting screen
-    public void startingScreen() {
+    public void startGame(String characterChoice) {
 
-        // Remove previous components
-        this.getContentPane().removeAll();
+        CharacterClass characterClass;
 
-        this.getContentPane().setBackground(
-                new Color(230, 230, 240)
-        );
+        switch (characterChoice.toLowerCase()) {
+            case "knight":
+                characterClass = CharacterClass.KNIGHT;
+                break;
+            case "assassin":
+                characterClass = CharacterClass.ASSASSIN;
+                break;
+            case "mage":
+                characterClass = CharacterClass.MAGE;
+                break;
+            case "berserker":
+                characterClass = CharacterClass.BERSERKER;
+                break;
+            default:
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Unknown character: " + characterChoice
+                );
+                return;
+        }
 
-        // Header
-        JPanel header = createHeader();
-        this.add(header);
+        try {
+            user = userService.createUser(username, characterClass);
 
-        // Main title
-        JLabel label = new JLabel("Welcome to Battle Mania!");
-        label.setFont(new Font("The Landstone Regular", Font.BOLD, 40));
-        label.setHorizontalAlignment(JLabel.CENTER);
-        label.setBounds(200, 120, 600, 60);
+            CharacterClass computerClass = CharacterClass.values()[
+                    new java.util.Random().nextInt(CharacterClass.values().length)];
+            Character computer;
 
-        this.add(label);
+            switch (computerClass) {
+                case MAGE:
+                    computer = new Mage("Computer");
+                    break;
+                case ASSASSIN:
+                    computer = new Assassin("Computer");
+                    break;
+                case KNIGHT:
+                    computer = new Knight("Computer");
+                    break;
+                case BERSERKER:
+                    computer = new Berserker("Computer");
+                    break;
 
-        // Start button
-        JButton startButton = new JButton("START!");
-        startButton.setFont(new Font("The Landstone Regular", Font.BOLD, 40));
+                default:
+                    throw new IllegalStateException();
 
-        startButton.setBounds(400, 250, 200, 55);
+            }
 
-        startButton.addActionListener(e -> GameScreen());
 
-        this.add(startButton);
+            Game game = new Game(
+                    user.getCharacter(),
+                    computer,
+                    user.getUsername()
+            );
 
-        // Exit button
-        JButton closeButton = new JButton("EXIT");
-        closeButton.setFont(new Font("The Landstone Regular", Font.BOLD, 40));
-        closeButton.setBounds(400, 320, 200, 55);
+            String playerVisual = characterClass == CharacterClass.MAGE
+                    ? "Mage" : characterClass.name();
 
-        closeButton.addActionListener(e -> dispose());
+            Entity playerEntity = new Entity(playerVisual);
+            ComputerEntity computerEntity = new ComputerEntity(computerClass.name());
+            if (gameScreen != null) {
+                mainPanel.remove(gameScreen);
+            }
 
-        this.add(closeButton);
+            gameScreen = new GameScreen(
+                    this,
+                    game,
+                    playerEntity,
+                    computerEntity
+            );
 
-        // Refresh screen
-        this.getContentPane().revalidate();
-        this.getContentPane().repaint();
+            mainPanel.add(gameScreen, "GAME");
+            cardLayout.show(mainPanel, "GAME");
+
+            mainPanel.revalidate();
+            mainPanel.repaint();
+
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Could not start game",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
-    // Game screen
-    public void GameScreen() {
-
-        // Remove starting screen components
-        this.getContentPane().removeAll();
-
-        this.getContentPane().setBackground(
-                new Color(230, 230, 240)
+    public void showResultScreen(String winner, int rounds) {
+        ResultScreen resultScreen = new ResultScreen(
+                this,
+                username,
+                winner,
+                rounds
         );
 
-        // Header
-        JPanel header = createHeader();
-        this.add(header);
+        mainPanel.add(resultScreen, "RESULT");
+        cardLayout.show(mainPanel, "RESULT");
 
-        // Entity
-        Entity entity = new Entity();
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
 
+    public void showMatchHistoryScreen() {
+        MatchHistoryScreen historyScreen = new MatchHistoryScreen(this);
 
-        this.add(entity);
+        mainPanel.add(historyScreen, "HISTORY");
+        cardLayout.show(mainPanel, "HISTORY");
 
-        // Attack button
-        JButton attackButton = new JButton("Attack!");
-        attackButton.setFont(new Font("The Landstone Regular", Font.BOLD, 20));
-
-        attackButton.setBounds(50, 510, 120, 50);
-
-        attackButton.addActionListener(e -> entity.attack());
-
-        this.add(attackButton);
-
-        // Shield button
-        JButton shieldButton = new JButton("Shield!");
-        shieldButton.setFont(new Font("The Landstone Regular", Font.BOLD, 20));
-
-        shieldButton.setBounds(120, 570, 120, 50);
-
-        shieldButton.addActionListener(e -> entity.shield());
-
-        this.add(shieldButton);
-
-        // Exit button
-        JButton exitButton = new JButton("Exit!");
-        exitButton.setFont(new Font("The Landstone Regular", Font.BOLD, 20));
-
-        exitButton.setBounds(170, 630, 120, 50);
-
-        exitButton.addActionListener(e -> dispose());
-
-        this.add(exitButton);
-
-        //Footer
-        JPanel footer = createFooter();
-        this.add(footer);
-
-        // Refresh screen
-        this.getContentPane().revalidate();
-        this.getContentPane().repaint();
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-            new Frame();
-        });
+        SwingUtilities.invokeLater(Frame::new);
     }
+}

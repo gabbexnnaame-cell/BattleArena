@@ -11,10 +11,10 @@ public class ClientTest {
         );
 
         MatchResult result = new MatchResult(
-                "Gabriel",
+                "TestPlayer",
                 "Knight",
                 "Assassin",
-                "Gabriel",
+                "TestPlayer",
                 8,
                 testDate
         );

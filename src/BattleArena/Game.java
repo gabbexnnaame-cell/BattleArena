@@ -29,6 +29,9 @@ public class Game {
     private boolean awaitingSupportAction = false;
     private boolean matchResultSent = false;
 
+    // Stores the computer's actions for the current turn
+    private final List<CombatAction> computerActionsThisTurn = new ArrayList<>();
+
 
     // Constructor
     public Game(Character player, Character computer, String playerName) {
@@ -53,6 +56,8 @@ public class Game {
         if (isGameOver()) {
             return messages;
         }
+
+        computerActionsThisTurn.clear();
 
         if (!getAvailableActions().contains(action)) {
             messages.add("That action is not available right now.");
@@ -125,7 +130,14 @@ public class Game {
 
         CombatAction action = actions.get(random.nextInt(actions.size()));
 
+        // Remember the computer's selected action
+        computerActionsThisTurn.add(action);
+
         return action.execute(computer, player);
+    }
+
+    public List<CombatAction> getComputerActionsThisTurn() {
+        return new ArrayList<>(computerActionsThisTurn);
     }
 
 
@@ -248,150 +260,4 @@ public class Game {
 
         client.sendMatchResult(result);
     }
-
-
-    // ==========================================
-    // CONSOLE VERSION - KEPT FOR REFERENCE
-    // ==========================================
-
-    /*
-    import java.util.Scanner;
-
-    public void startGame() {
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("Welcome to Battle Arena!");
-        System.out.println(player.getName() + " vs " + computer.getName());
-
-        while (player.isAlive() && computer.isAlive()) {
-
-            rounds++;
-
-            System.out.println("\n====================");
-            System.out.println("       NEW ROUND");
-            System.out.println("====================");
-
-            printStatus();
-
-            for (int move = 1; move <= 2; move++) {
-
-                System.out.println("\nYour move " + move + " of 2");
-
-                CombatAction action = choosePlayerAction(scanner, move);
-
-                if (action != null) {
-                    playerTurn(action);
-                }
-
-                if (!player.isAlive() || !computer.isAlive()) {
-                    break;
-                }
-            }
-
-            if (!player.isAlive() || !computer.isAlive()) {
-                break;
-            }
-
-            for (int move = 1; move <= 2; move++) {
-
-                System.out.println("\nComputer move " + move + " of 2");
-
-                computerTurn(move);
-
-                if (!player.isAlive() || !computer.isAlive()) {
-                    break;
-                }
-            }
-        }
-
-        printResult();
-        sendMatchResult();
-    }
-
-
-    public void playerTurn(CombatAction action) {
-        action.execute(player, computer);
-    }
-
-
-    private CombatAction choosePlayerAction(Scanner scanner, int move) {
-
-        List<CombatAction> actions = getAllowedActions(player, move);
-
-        if (actions.isEmpty()) {
-            System.out.println("No available action. Move skipped.");
-            return null;
-        }
-
-        if (move == 1) {
-            System.out.println("Choose an attack:");
-        } else {
-            System.out.println("Choose heal or block:");
-        }
-
-        for (int i = 0; i < actions.size(); i++) {
-
-            System.out.println(
-                    (i + 1) + ". " + actions.get(i).getType()
-                    + " - " + actions.get(i).getDescription()
-            );
-        }
-
-        while (true) {
-
-            System.out.print("Enter your choice: ");
-
-            if (!scanner.hasNextLine()) {
-                throw new IllegalStateException(
-                        "Input ended before the game finished."
-                );
-            }
-
-            String input = scanner.nextLine();
-
-            try {
-                int choice = Integer.parseInt(input.trim());
-
-                if (choice >= 1 && choice <= actions.size()) {
-                    return actions.get(choice - 1);
-                }
-
-                System.out.println("Invalid choice. Try again.");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a number.");
-            }
-        }
-    }
-
-
-    private void printStatus() {
-
-        System.out.println("\n--- Current HP ---");
-
-        System.out.println(
-                player.getName() + ": "
-                + player.getHp() + "/" + player.getMaxHp()
-        );
-
-        System.out.println(
-                computer.getName() + ": "
-                + computer.getHp() + "/" + computer.getMaxHp()
-        );
-    }
-
-
-    private void printResult() {
-
-        System.out.println("\n===== GAME OVER =====");
-
-        if (getWinner().equals("Draw")) {
-            System.out.println("Draw!");
-        } else {
-            System.out.println(getWinner() + " wins!");
-        }
-    }
-
-    */
 }

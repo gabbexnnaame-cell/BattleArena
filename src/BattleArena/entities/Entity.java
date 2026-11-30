@@ -1,4 +1,3 @@
-
 package BattleArena.entities;
 
 import javax.swing.*;
@@ -9,7 +8,6 @@ public class Entity extends JLabel {
 
     private static final int IMAGE_WIDTH = 300;
     private static final int IMAGE_HEIGHT = 300;
-    private static final int MAX_HP = 100;
 
     private String character;
 
@@ -20,11 +18,8 @@ public class Entity extends JLabel {
 
     private Timer animationTimer;
 
-    private int currentHP = MAX_HP;
-    private boolean shieldActive = false;
-
     public Entity() {
-        this("Wizard");
+        this("Mage");
     }
 
     public Entity(String character) {
@@ -41,17 +36,20 @@ public class Entity extends JLabel {
         String prefix;
 
         switch (character.toLowerCase()) {
-            case "wizard":
-                prefix = "Wizard";
+            case "mage":
+                prefix = "Mage";
                 break;
 
             case "assassin":
-            case "assasin":
-                prefix = "Assasin";
+                prefix = "Assassin";
                 break;
 
             case "knight":
                 prefix = "Knight";
+                break;
+
+            case "berserker":
+                prefix = "Berserker";
                 break;
 
             default:
@@ -101,26 +99,11 @@ public class Entity extends JLabel {
     }
 
     public void shield() {
-        shieldActive = true;
         playAnimation(blockImage, 2000);
     }
 
     public void heal() {
-        currentHP = Math.min(MAX_HP, currentHP + 20);
         playAnimation(healImage, 1000);
-    }
-
-    public void takeDamage(int damage) {
-        if (damage <= 0 || isDead()) {
-            return;
-        }
-
-        if (shieldActive) {
-            damage = damage / 2;
-            shieldActive = false;
-        }
-
-        currentHP = Math.max(0, currentHP - damage);
     }
 
     private void playAnimation(ImageIcon image, int duration) {
@@ -130,31 +113,12 @@ public class Entity extends JLabel {
 
         showImage(image);
 
-        animationTimer = new Timer(duration, e -> {
-            showImage(idleImage);
-        });
-
+        animationTimer = new Timer(duration, e -> showImage(idleImage));
         animationTimer.setRepeats(false);
         animationTimer.start();
     }
 
     public String getCharacter() {
         return character;
-    }
-
-    public int getCurrentHP() {
-        return currentHP;
-    }
-
-    public int getMaxHP() {
-        return MAX_HP;
-    }
-
-    public boolean isShieldActive() {
-        return shieldActive;
-    }
-
-    public boolean isDead() {
-        return currentHP <= 0;
     }
 }
